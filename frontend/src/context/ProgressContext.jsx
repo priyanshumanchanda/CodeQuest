@@ -70,6 +70,7 @@ export function ProgressProvider({ children }) {
     solved,
   });
 
+  const syncProgress = (savedProgress) => setProgress(savedProgress);
   const markSolved = (problemId) => setSolved(problemId, true);
   const unmarkSolved = (problemId) => setSolved(problemId, false);
 
@@ -117,6 +118,7 @@ export function ProgressProvider({ children }) {
       error,
       submitCode,
       submitDemo: submitCode,
+      syncProgress,
       markSolved,
       unmarkSolved,
     }),

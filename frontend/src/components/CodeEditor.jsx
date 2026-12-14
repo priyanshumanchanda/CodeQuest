@@ -3,7 +3,6 @@ import Editor from '@monaco-editor/react';
 import { BookOpenCheck, RotateCcw, Play, Send, Loader2 } from 'lucide-react';
 
 export default function CodeEditor({
-  problem,
   language,
   starterCode,
   currentCode,
@@ -13,12 +12,13 @@ export default function CodeEditor({
   onSubmit,
   isRunning = false,
   isSubmitting = false,
+  canRun = true,
 }) {
   const [editorValue, setEditorValue] = useState(currentCode || starterCode || '');
 
   useEffect(() => {
     setEditorValue(currentCode || starterCode || '');
-  }, [starterCode]);
+  }, [currentCode, starterCode]);
 
   const handleEditorChange = (value) => {
     const val = value || '';
@@ -36,11 +36,11 @@ export default function CodeEditor({
           Solution Editor
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center justify-end gap-2">
           <button
             type="button"
             onClick={onReset}
-            className="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-800/80 px-3 py-1.5 text-xs font-medium text-slate-200 hover:border-slate-600 hover:bg-slate-700 transition"
+            className="inline-flex items-center gap-2 whitespace-nowrap rounded-lg border border-slate-700 bg-slate-800/80 px-3 py-2 text-sm font-medium text-slate-200 transition hover:border-slate-600 hover:bg-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             Reset
@@ -49,36 +49,38 @@ export default function CodeEditor({
           <button
             type="button"
             onClick={onRun}
-            disabled
-            title="Code execution is currently unavailable."
-            className="inline-flex cursor-not-allowed items-center gap-2 rounded-lg border border-slate-700 bg-slate-800 px-3.5 py-1.5 text-xs font-medium text-slate-400 opacity-50 transition"
+            disabled={isRunning || isSubmitting || !editorValue.trim() || !canRun}
+            title={canRun ? "Runs this problem's example tests." : 'Sign in to run code.'}
+            aria-busy={isRunning}
+            className="inline-flex items-center gap-2 whitespace-nowrap rounded-lg border border-slate-600 bg-slate-800 px-4 py-2 text-sm font-semibold text-slate-100 transition hover:border-slate-500 hover:bg-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {isRunning ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin text-emerald-400" />
             ) : (
               <Play className="h-3.5 w-3.5 text-emerald-400 fill-emerald-400" />
             )}
-            Run Code
+            {isRunning ? 'Running...' : 'Run Code'}
           </button>
 
           <button
             type="button"
             onClick={onSubmit}
-            disabled
-            title="Code submission is currently unavailable."
-            className="inline-flex cursor-not-allowed items-center gap-2 rounded-lg border border-slate-700 bg-slate-800 px-3.5 py-1.5 text-xs font-semibold text-slate-400 opacity-50 transition"
+            disabled={isRunning || isSubmitting || !editorValue.trim() || !canRun}
+            title={canRun ? 'Run the full validation test suite.' : 'Sign in to submit a solution.'}
+            aria-busy={isSubmitting}
+            className="inline-flex items-center gap-2 whitespace-nowrap rounded-lg border border-emerald-400/40 bg-emerald-500 px-4 py-2 text-sm font-bold text-white shadow-lg shadow-emerald-950/30 transition hover:border-emerald-300 hover:bg-emerald-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {isSubmitting ? (
-              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              <Loader2 className="h-3.5 w-3.5 animate-spin text-white" />
             ) : (
-              <Send className="h-3.5 w-3.5" />
+              <Send className="h-3.5 w-3.5 text-white" />
             )}
-            Submit
+            {isSubmitting ? 'Submitting...' : 'Submit Solution'}
           </button>
         </div>
       </div>
 
-      <div className="relative h-[400px] border-b border-slate-800">
+      <div className="relative h-[340px] border-b border-slate-800">
         <Editor
           height="100%"
           language={editorLanguage}
